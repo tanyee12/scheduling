@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HealthOS — Scheduling Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#F7F6F3;--surface:#fff;--border:#E4E2DC;--border2:#D0CEC6;
+  --text:#1A1916;--text2:#6B6860;--text3:#A8A69E;
+  --green:#1D9E75;--gl:#E1F5EE;--gm:#9FE1CB;
+  --amber:#BA7517;--al:#FAEEDA;
+  --blue:#185FA5;--bl:#E6F1FB;
+  --red:#A32D2D;--rl:#FCEBEB;
+  --purple:#534AB7;--pl:#EEEDFE;
+  --r:8px;--rlg:12px;
+}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:13px;}
+.shell{display:grid;grid-template-columns:196px 1fr;height:100vh;}
+
+/* Sidebar */
+.nav{background:var(--text);display:flex;flex-direction:column;}
+.nav-logo{padding:18px 14px 14px;border-bottom:1px solid rgba(255,255,255,0.08);}
+.nav-logo-text{font-size:13px;font-weight:600;color:#fff;}
+.nav-logo-sub{font-size:10px;color:rgba(255,255,255,0.3);margin-top:1px;font-family:'DM Mono',monospace;}
+.nav-section{padding:14px 10px 5px;font-size:9px;font-weight:600;color:rgba(255,255,255,0.22);letter-spacing:0.1em;text-transform:uppercase;}
+.nav-item{display:flex;align-items:center;gap:8px;padding:7px 10px;margin:1px 6px;border-radius:6px;font-size:12px;font-weight:500;color:rgba(255,255,255,0.5);cursor:pointer;transition:all .15s;}
+.nav-item:hover{background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.8);}
+.nav-item.active{background:var(--green);color:#fff;}
+.nav-item svg{width:13px;height:13px;flex-shrink:0;}
+
+/* Main */
+.main{display:flex;flex-direction:column;overflow:hidden;}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 20px;height:50px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.tab-bar{display:flex;gap:2px;}
+.tab{padding:5px 12px;border-radius:6px;font-size:12px;font-weight:500;color:var(--text2);cursor:pointer;transition:all .15s;}
+.tab:hover{background:var(--bg);}
+.tab.active{background:var(--green);color:#fff;}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:var(--r);font-size:11px;font-weight:500;cursor:pointer;border:none;font-family:inherit;transition:all .15s;}
+.btn-ghost{background:transparent;border:1px solid var(--border2);color:var(--text2);}
+.btn-ghost:hover{background:var(--bg);}
+.btn-primary{background:var(--green);color:#fff;}
+.btn-primary:hover{background:#0F6E56;}
+.content{flex:1;overflow-y:auto;padding:20px;}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--rlg);overflow:hidden;margin-bottom:14px;}
+.ph{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.pt{font-size:13px;font-weight:600;color:var(--text);}
+.ps{font-size:11px;color:var(--text3);margin-top:1px;}
+.pb{padding:16px;}
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:500;padding:2px 7px;border-radius:20px;}
+.bg-green{background:var(--gl);color:#0F6E56;}
+.bg-amber{background:var(--al);color:var(--amber);}
+.bg-blue{background:var(--bl);color:var(--blue);}
+.bg-red{background:var(--rl);color:var(--red);}
+.bg-purple{background:var(--pl);color:var(--purple);}
+
+/* Stats */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rlg);padding:12px 14px;}
+.sl{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:3px;}
+.sv{font-size:22px;font-weight:600;color:var(--text);line-height:1;}
+.ss{font-size:10px;color:var(--text3);margin-top:2px;}
+.sd{font-size:10px;font-weight:600;padding:1px 5px;border-radius:3px;display:inline-block;margin-top:3px;}
+.du{background:var(--gl);color:var(--green);}
+.dd{background:var(--rl);color:var(--red);}
+
+/* Capacity chart */
+.week-nav{display:flex;align-items:center;gap:8px;}
+.week-label{font-size:13px;font-weight:600;color:var(--text);min-width:160px;text-align:center;}
+.nav-btn{width:26px;height:26px;border-radius:6px;border:1px solid var(--border2);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);}
+.nav-btn:hover{background:var(--bg);}
+.today-btn{padding:4px 10px;border-radius:6px;border:1px solid var(--border2);background:var(--surface);font-size:11px;font-weight:500;color:var(--text2);cursor:pointer;font-family:inherit;}
+.today-btn:hover{background:var(--bg);}
+.cvd-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
+.cvd-day{border:1px solid var(--border);border-radius:var(--r);padding:9px 8px;cursor:pointer;transition:all .18s;background:var(--surface);position:relative;}
+.cvd-day:hover{border-color:var(--blue);box-shadow:0 0 0 2px rgba(24,95,165,0.12);}
+.cvd-day.selected{border-color:var(--blue);box-shadow:0 0 0 3px rgba(24,95,165,0.18);}
+.cvd-day.warn{border-color:#EF9F27;background:#FFFDF7;}
+.cvd-day.crit{border-color:#E24B4A;background:#FFF9F9;}
+.cvd-day.good{border-color:var(--green);background:#FAFFFD;}
+.cvd-day.off{background:var(--bg);cursor:default;}
+.cvd-day.off:hover{border-color:var(--border);box-shadow:none;}
+.cvd-dname{font-size:9px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;}
+.cvd-date{font-size:14px;font-weight:600;color:var(--text);margin-bottom:5px;}
+.cvd-day.today .cvd-date{color:var(--blue);}
+.cvd-bar-wrap{height:44px;display:flex;align-items:flex-end;gap:2px;margin-bottom:4px;}
+.cvd-bar{border-radius:2px 2px 0 0;width:100%;}
+.bar-supply{background:#B5D4F4;}
+.bar-demand{background:var(--green);}
+.bar-over{background:#E24B4A;}
+.cvd-nums{font-size:9px;color:var(--text2);}
+.cvd-alert{font-size:9px;font-weight:600;padding:2px 5px;border-radius:3px;margin-top:4px;display:inline-block;}
+.click-hint{position:absolute;bottom:5px;right:5px;font-size:8px;color:var(--text3);opacity:0;transition:opacity .15s;}
+.cvd-day:hover .click-hint{opacity:1;}
+
+/* Overview drawer */
+.ov-main{flex:1;overflow:hidden;display:grid;grid-template-columns:1fr;transition:grid-template-columns .3s;}
+.ov-main.drawer-open{grid-template-columns:1fr 360px;}
+.ov-left{overflow-y:auto;padding:20px;}
+.ov-right{border-left:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;overflow:hidden;transform:translateX(100%);transition:transform .3s;}
+.ov-main.drawer-open .ov-right{transform:translateX(0);}
+.drawer-header{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.drawer-title{font-size:13px;font-weight:600;}
+.drawer-sub{font-size:11px;color:var(--text3);margin-top:1px;}
+.close-btn{width:24px;height:24px;border-radius:5px;border:1px solid var(--border);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text3);font-size:13px;}
+.close-btn:hover{background:var(--bg);}
+.drawer-body{flex:1;overflow-y:auto;padding:14px;}
+.ds-title{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:8px;}
+.breakdown-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);}
+.breakdown-row:last-child{border-bottom:none;}
+.br-left{display:flex;align-items:center;gap:6px;font-size:12px;}
+.br-dot{width:7px;height:7px;border-radius:2px;flex-shrink:0;}
+.br-right{display:flex;flex-direction:column;align-items:flex-end;gap:2px;}
+.br-nums{font-size:10px;color:var(--text3);}
+.mini-bar-wrap{height:3px;background:var(--border);border-radius:2px;overflow:hidden;width:50px;}
+.mini-bar{height:100%;border-radius:2px;}
+.br-gap{font-size:11px;font-weight:600;}
+.gap-neg{color:var(--red);}
+.gap-pos{color:var(--green);}
+.action-card{border:1px solid var(--border);border-radius:var(--r);padding:11px;margin-bottom:7px;transition:all .15s;}
+.action-card:last-child{margin-bottom:0;}
+.action-card:hover{border-color:var(--green);background:#FAFFFD;}
+.ac-provider{display:flex;align-items:center;gap:7px;margin-bottom:3px;}
+.ac-name{font-size:12px;font-weight:500;}
+.ac-meta{font-size:11px;color:var(--text3);line-height:1.4;margin-bottom:5px;}
+.ac-impact{font-size:10px;font-weight:600;background:var(--gl);color:var(--green);padding:1px 6px;border-radius:3px;display:inline-block;margin-bottom:6px;}
+.ac-actions{display:flex;gap:5px;flex-wrap:wrap;}
+.btn-xs{padding:4px 9px;font-size:11px;border-radius:5px;cursor:pointer;border:none;font-family:inherit;font-weight:500;transition:all .15s;}
+.bxg{background:var(--gl);color:var(--green);}
+.bxg:hover{background:var(--gm);}
+.bxb{background:var(--bl);color:var(--blue);}
+.bxb:hover{background:#B5D4F4;}
+
+/* ========== TEMPLATES TAB ========== */
+.tmpl-layout{display:grid;grid-template-columns:280px 1fr;gap:16px;align-items:start;}
+.tmpl-list{display:flex;flex-direction:column;gap:6px;}
+.tmpl-item{border:1px solid var(--border);border-radius:var(--r);padding:12px;cursor:pointer;transition:all .18s;background:var(--surface);position:relative;}
+.tmpl-item:hover{border-color:var(--green);box-shadow:0 0 0 2px rgba(29,158,117,0.1);}
+.tmpl-item.active{border-color:var(--green);box-shadow:0 0 0 3px rgba(29,158,117,0.15);background:#FAFFFD;}
+.tmpl-item-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;}
+.tmpl-item-name{font-size:12px;font-weight:600;color:var(--text);}
+.tmpl-item-desc{font-size:11px;color:var(--text3);line-height:1.4;margin-bottom:6px;}
+.tmpl-item-meta{display:flex;gap:4px;flex-wrap:wrap;}
+.tmpl-tag{font-size:9px;background:var(--bg);border:1px solid var(--border);border-radius:3px;padding:1px 5px;color:var(--text2);}
+.tmpl-providers-count{font-size:10px;color:var(--text3);margin-top:6px;padding-top:6px;border-top:1px solid var(--border);}
+.tmpl-providers-count span{font-weight:500;color:var(--text2);}
+.add-tmpl-btn{border:1px dashed var(--border2);border-radius:var(--r);padding:12px;cursor:pointer;transition:all .18s;background:var(--bg);display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--text3);font-weight:500;}
+.add-tmpl-btn:hover{border-color:var(--green);color:var(--green);background:var(--gl);}
+
+/* Template detail panel */
+.tmpl-detail{background:var(--surface);border:1px solid var(--border);border-radius:var(--rlg);overflow:hidden;}
+.tmpl-detail-header{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;}
+.tdh-left{flex:1;}
+.tdh-name{font-size:15px;font-weight:600;color:var(--text);margin-bottom:4px;}
+.tdh-meta{display:flex;gap:6px;flex-wrap:wrap;}
+.tmpl-detail-body{display:grid;grid-template-columns:1fr 1fr;gap:0;}
+.tdb-left{padding:16px 18px;border-right:1px solid var(--border);}
+.tdb-right{padding:16px 18px;}
+.tdb-section{margin-bottom:18px;}
+.tdb-section:last-child{margin-bottom:0;}
+.tdb-title{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:10px;}
+.config-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.config-row:last-child{border-bottom:none;}
+.config-label{color:var(--text2);font-weight:500;}
+.config-val{color:var(--text);font-weight:500;}
+.day-pills{display:flex;gap:4px;flex-wrap:wrap;}
+.day-pill{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;border:1px solid var(--border);background:var(--bg);color:var(--text3);}
+.day-pill.on{background:var(--green);border-color:var(--green);color:#fff;}
+
+/* Provider assignment */
+.provider-assign-list{display:flex;flex-direction:column;gap:6px;}
+.pa-row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--border);border-radius:var(--r);transition:all .15s;}
+.pa-row:hover{background:var(--bg);}
+.pa-row.assigned{background:var(--gl);border-color:var(--gm);}
+.pa-left{display:flex;align-items:center;gap:8px;}
+.av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;}
+.pa-name{font-size:12px;font-weight:500;color:var(--text);}
+.pa-spec{font-size:10px;color:var(--text3);}
+.pa-right{display:flex;align-items:center;gap:8px;}
+.pa-status{font-size:10px;}
+.toggle{width:30px;height:17px;border-radius:9px;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0;border:none;outline:none;}
+.toggle.on{background:var(--green);}
+.toggle.off{background:var(--border2);}
+.toggle::after{content:'';position:absolute;top:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:left .2s;}
+.toggle.on::after{left:15px;}
+.toggle.off::after{left:2px;}
+
+/* New template modal / wizard */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;z-index:200;opacity:0;pointer-events:none;transition:opacity .2s;}
+.modal-overlay.visible{opacity:1;pointer-events:all;}
+.modal{background:var(--surface);border-radius:var(--rlg);width:540px;max-width:94vw;max-height:88vh;overflow:hidden;display:flex;flex-direction:column;transform:translateY(12px);transition:transform .2s;box-shadow:0 8px 40px rgba(0,0,0,0.14);}
+.modal-overlay.visible .modal{transform:translateY(0);}
+.modal-header{padding:20px 22px 16px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.modal-title{font-size:15px;font-weight:600;color:var(--text);}
+.modal-sub{font-size:12px;color:var(--text2);margin-top:3px;}
+
+/* Stepper */
+.stepper{display:flex;align-items:center;gap:0;margin-top:14px;}
+.step{display:flex;align-items:center;gap:6px;flex:1;}
+.step:last-child{flex:none;}
+.step-num{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;border:1.5px solid var(--border2);color:var(--text3);background:var(--surface);flex-shrink:0;transition:all .2s;}
+.step.done .step-num{background:var(--green);border-color:var(--green);color:#fff;}
+.step.active .step-num{background:var(--text);border-color:var(--text);color:#fff;}
+.step-label{font-size:11px;font-weight:500;color:var(--text3);transition:color .2s;}
+.step.active .step-label{color:var(--text);}
+.step.done .step-label{color:var(--green);}
+.step-line{flex:1;height:1px;background:var(--border);margin:0 6px;}
+.step-line.done{background:var(--green);}
+
+.modal-body{flex:1;overflow-y:auto;padding:20px 22px;}
+.step-pane{display:none;}
+.step-pane.active{display:block;}
+.field-label{font-size:11px;font-weight:500;color:var(--text2);margin-bottom:5px;}
+.field-hint{font-size:10px;color:var(--text3);margin-bottom:5px;margin-top:-3px;}
+.field-row{margin-bottom:14px;}
+.half{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.third{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+select,input[type=text],input[type=number]{font-family:inherit;font-size:12px;color:var(--text);background:var(--bg);border:1px solid var(--border2);border-radius:6px;padding:7px 10px;outline:none;width:100%;}
+select:focus,input:focus{border-color:var(--green);}
+.day-selector{display:flex;gap:6px;margin-bottom:14px;}
+.day-sel-btn{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;border:1.5px solid var(--border2);cursor:pointer;color:var(--text3);background:var(--surface);transition:all .15s;font-family:inherit;}
+.day-sel-btn.selected{background:var(--green);border-color:var(--green);color:#fff;}
+.day-sel-btn:hover:not(.selected){border-color:var(--green);color:var(--green);}
+.type-selector{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+.type-btn{border:1.5px solid var(--border2);border-radius:var(--r);padding:10px 6px;text-align:center;font-size:11px;font-weight:500;cursor:pointer;color:var(--text2);background:var(--surface);transition:all .15s;font-family:inherit;}
+.type-btn svg{display:block;margin:0 auto 5px;}
+.type-btn.selected{border-color:var(--green);background:var(--gl);color:#0F6E56;}
+.type-btn.selected svg{stroke:#0F6E56;}
+
+/* Provider picker in wizard */
+.provider-picker{display:flex;flex-direction:column;gap:6px;}
+.pp-row{display:flex;align-items:center;justify-content:space-between;padding:9px 10px;border:1.5px solid var(--border);border-radius:var(--r);cursor:pointer;transition:all .15s;}
+.pp-row:hover{border-color:var(--green);background:var(--gl);}
+.pp-row.selected{border-color:var(--green);background:var(--gl);}
+.pp-check{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;}
+.pp-row.selected .pp-check{background:var(--green);border-color:var(--green);}
+.pp-row.selected .pp-check::after{content:'✓';font-size:9px;color:#fff;font-weight:700;}
+
+/* Summary */
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.sum-row{background:var(--bg);border-radius:6px;padding:10px 12px;}
+.sum-label{font-size:10px;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:3px;}
+.sum-val{font-size:13px;font-weight:600;color:var(--text);}
+.sum-full{grid-column:1/-1;}
+
+.modal-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-shrink:0;}
+.btn-cancel{background:transparent;border:1px solid var(--border2);color:var(--text2);padding:7px 14px;border-radius:var(--r);font-size:12px;cursor:pointer;font-family:inherit;}
+.btn-cancel:hover{background:var(--bg);}
+.btn-next{background:var(--text);color:#fff;padding:7px 16px;border-radius:var(--r);font-size:12px;cursor:pointer;border:none;font-family:inherit;font-weight:500;}
+.btn-next:hover{background:#333;}
+.btn-finish{background:var(--green);color:#fff;padding:7px 16px;border-radius:var(--r);font-size:12px;cursor:pointer;border:none;font-family:inherit;font-weight:500;}
+.btn-finish:hover{background:#0F6E56;}
+.btn-back{background:transparent;color:var(--text2);padding:7px 14px;border-radius:var(--r);font-size:12px;cursor:pointer;border:1px solid var(--border2);font-family:inherit;}
+.btn-back:hover{background:var(--bg);}
+.step-indicator{font-size:11px;color:var(--text3);}
+
+/* Provider detail modal */
+.assign-modal{width:480px;}
+
+/* Provider table */
+.ptable{width:100%;border-collapse:collapse;}
+.ptable th{text-align:left;font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;padding:8px 12px;border-bottom:1px solid var(--border);}
+.ptable td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.ptable tr:last-child td{border-bottom:none;}
+.ptable tr:hover td{background:var(--bg);}
+.pnc{display:flex;align-items:center;gap:7px;}
+.pn{font-size:12px;font-weight:500;color:var(--text);}
+.psp{font-size:10px;color:var(--text3);}
+.util-cell{display:flex;align-items:center;gap:7px;}
+.util-bar-wrap{width:55px;height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+.util-bar{height:100%;border-radius:2px;}
+.slot-breakdown{font-size:11px;color:var(--text2);}
+.slot-dot{display:inline-block;width:6px;height:6px;border-radius:2px;margin-right:3px;}
+
+/* Waitlist */
+.wl-row{display:flex;align-items:flex-start;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);gap:12px;}
+.wl-row:last-child{border-bottom:none;}
+.wl-left{display:flex;align-items:flex-start;gap:8px;}
+.wl-name{font-size:12px;font-weight:500;}
+.wl-meta{font-size:11px;color:var(--text3);margin-top:1px;}
+.wl-reason{font-size:10px;background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:1px 6px;color:var(--text2);margin-top:4px;display:inline-block;}
+.wl-right{display:flex;align-items:center;gap:7px;flex-shrink:0;}
+.bxr{background:var(--rl);color:var(--red);}
+
+/* Rules */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.rule-row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}
+.rule-row:last-child{border-bottom:none;}
+.rl{font-size:12px;font-weight:500;color:var(--text);width:155px;flex-shrink:0;}
+.rh{font-size:10px;color:var(--text3);margin-top:2px;}
+
+.success-toast{position:fixed;bottom:20px;right:20px;background:var(--text);color:#fff;padding:10px 16px;border-radius:var(--r);font-size:12px;font-weight:500;display:flex;align-items:center;gap:8px;z-index:300;transform:translateY(60px);opacity:0;transition:all .3s;}
+.success-toast.show{transform:translateY(0);opacity:1;}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <nav class="nav">
+    <div class="nav-logo">
+      <div class="nav-logo-text">HealthOS</div>
+      <div class="nav-logo-sub">Admin Console</div>
+    </div>
+    <div class="nav-section">Scheduling</div>
+    <div class="nav-item active" onclick="switchNav(this)">
+      <svg viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M5 2v2M11 2v2M2 7h12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      Scheduling
+    </div>
+    <div class="nav-item" onclick="switchNav(this)">
+      <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="6" r="3" stroke="currentColor" stroke-width="1.2"/><path d="M2 14c0-2.5 2.686-4.5 6-4.5s6 2 6 4.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      Providers
+    </div>
+    <div class="nav-item" onclick="switchNav(this)">
+      <svg viewBox="0 0 16 16" fill="none"><path d="M8 2a4 4 0 00-4 4c0 2.5-1.5 3-1.5 3h11S12 8.5 12 6a4 4 0 00-4-4zM6.5 9.5s0 2 1.5 2 1.5-2 1.5-2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      Waitlist
+    </div>
+    <div class="nav-section">Config</div>
+    <div class="nav-item" onclick="switchNav(this)">
+      <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.2"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.41 1.41M11.54 11.54l1.41 1.41M3.05 12.95l1.41-1.41M11.54 4.46l1.41-1.41" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      Rules &amp; Policies
+    </div>
+    <div class="nav-item" onclick="switchNav(this)">
+      <svg viewBox="0 0 16 16" fill="none"><rect x="2" y="4" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M5 4V3a1 1 0 011-1h4a1 1 0 011 1v1" stroke="currentColor" stroke-width="1.2"/><path d="M8 8v3M6.5 9.5h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      Reports
+    </div>
+  </nav>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="tab-bar">
+        <div class="tab active" onclick="switchTab('overview',this)">Overview</div>
+        <div class="tab" onclick="switchTab('templates',this)">Templates</div>
+        <div class="tab" onclick="switchTab('providers',this)">Providers</div>
+        <div class="tab" onclick="switchTab('rules',this)">Rules</div>
+        <div class="tab" onclick="switchTab('waitlist',this)">Waitlist <span style="background:var(--rl);color:var(--red);font-size:9px;font-weight:600;padding:1px 5px;border-radius:10px;margin-left:3px;">23</span></div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-ghost">Export</button>
+        <button class="btn btn-primary">Publish changes</button>
+      </div>
+    </div>
+
+    <!-- ===== OVERVIEW ===== -->
+    <div class="tab-content active" id="tab-overview" style="flex:1;overflow:hidden;display:flex;flex-direction:column;">
+      <div class="ov-main" id="ov-main">
+        <div class="ov-left" id="ov-left">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+            <div class="week-nav">
+              <button class="nav-btn" onclick="changeWeek(-1)"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M7.5 2.5L4.5 6l3 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <div class="week-label" id="week-label">Apr 21–27, 2026</div>
+              <button class="nav-btn" onclick="changeWeek(1)"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M4.5 2.5L7.5 6l-3 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button class="today-btn" onclick="goToday()">Today</button>
+            </div>
+            <select style="width:auto;font-size:11px;padding:4px 8px;"><option>All visit types</option><option>Video only</option><option>In-Person only</option><option>Walk-in only</option></select>
+          </div>
+          <div class="stats-row" id="stats-row"></div>
+          <div class="panel">
+            <div class="ph">
+              <div><div class="pt">Capacity vs demand</div><div class="ps">Click any day to view gap details and take action</div></div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <div style="display:flex;align-items:center;gap:3px;font-size:10px;color:var(--text2);"><div style="width:9px;height:6px;background:#B5D4F4;border-radius:1px;"></div>Supply</div>
+                <div style="display:flex;align-items:center;gap:3px;font-size:10px;color:var(--text2);"><div style="width:9px;height:6px;background:var(--green);border-radius:1px;"></div>Demand</div>
+                <div style="display:flex;align-items:center;gap:3px;font-size:10px;color:var(--text2);"><div style="width:9px;height:6px;background:#E24B4A;border-radius:1px;"></div>Gap</div>
+              </div>
+            </div>
+            <div class="pb"><div class="cvd-grid" id="cvd-grid"></div></div>
+          </div>
+        </div>
+        <div class="ov-right" id="ov-drawer">
+          <div class="drawer-header">
+            <div><div class="drawer-title" id="drawer-title">—</div><div class="drawer-sub" id="drawer-sub">—</div></div>
+            <button class="close-btn" onclick="closeDrawer()">✕</button>
+          </div>
+          <div class="drawer-body" id="drawer-body"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TEMPLATES ===== -->
+    <div class="tab-content" id="tab-templates">
+      <div class="content">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <div>
+            <div style="font-size:15px;font-weight:600;color:var(--text);">Slot templates</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:2px;">Create reusable availability patterns · assign to providers · slots auto-generate</div>
+          </div>
+          <button class="btn btn-primary" onclick="openNewTemplateModal()">
+            <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            New template
+          </button>
+        </div>
+        <div class="tmpl-layout">
+          <!-- Left: template list -->
+          <div>
+            <div class="tmpl-list" id="tmpl-list"></div>
+            <div class="add-tmpl-btn" style="margin-top:6px;" onclick="openNewTemplateModal()">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              Create new template
+            </div>
+          </div>
+          <!-- Right: template detail -->
+          <div class="tmpl-detail" id="tmpl-detail"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PROVIDERS ===== -->
+    <div class="tab-content" id="tab-providers">
+      <div class="content">
+        <div class="panel">
+          <div class="ph">
+            <div><div class="pt">Provider schedules</div><div class="ps">Utilization = booked ÷ available slots this week</div></div>
+            <div style="display:flex;gap:6px;">
+              <select style="width:auto;"><option>All specialties</option><option>General Practice</option><option>Mental Health</option><option>Cardiology</option></select>
+              <select style="width:auto;"><option>All locations</option><option>North Clinic</option><option>South Clinic</option></select>
+            </div>
+          </div>
+          <div style="padding:0;">
+            <table class="ptable">
+              <thead><tr><th>Provider</th><th>Template</th><th>This week slots</th><th>Utilization</th><th>Walk-in</th><th>Active</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><div class="pnc"><div class="av" style="background:#E6F1FB;color:var(--blue);">DL</div><div><div class="pn">Dr. Lee</div><div class="psp">General Practice</div></div></div></td>
+                  <td><span class="badge bg-blue">Standard Video</span></td>
+                  <td><div class="slot-breakdown"><span><span class="slot-dot" style="background:#378ADD;"></span>12 Video</span> · <span><span class="slot-dot" style="background:var(--amber);"></span>3 Walk-in</span></div><div style="font-size:10px;color:var(--text3);margin-top:2px;">15 total · 13 booked</div></td>
+                  <td><div class="util-cell"><div class="util-bar-wrap"><div class="util-bar" style="width:87%;background:var(--green);"></div></div><span style="font-size:12px;font-weight:600;color:var(--green);">87%</span></div></td>
+                  <td><span class="badge bg-green">On</span></td>
+                  <td><button class="toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off');"></button></td>
+                </tr>
+                <tr>
+                  <td><div class="pnc"><div class="av" style="background:var(--pl);color:var(--purple);">GP</div><div><div class="pn">Gennie Provider</div><div class="psp">Mental Health</div></div></div></td>
+                  <td><span class="badge bg-purple">Group Video</span></td>
+                  <td><div class="slot-breakdown"><span><span class="slot-dot" style="background:var(--purple);"></span>8 Group</span></div><div style="font-size:10px;color:var(--text3);margin-top:2px;">8 total · 5 booked</div></td>
+                  <td><div class="util-cell"><div class="util-bar-wrap"><div class="util-bar" style="width:63%;background:var(--amber);"></div></div><span style="font-size:12px;font-weight:600;color:var(--amber);">63%</span></div></td>
+                  <td><span class="badge bg-amber">Off</span></td>
+                  <td><button class="toggle off" onclick="this.classList.toggle('on');this.classList.toggle('off');"></button></td>
+                </tr>
+                <tr>
+                  <td><div class="pnc"><div class="av" style="background:var(--gl);color:#0F6E56;">DS</div><div><div class="pn">Dr. Smith</div><div class="psp">Cardiology</div></div></div></td>
+                  <td><span class="badge bg-green">In-Person Clinic</span></td>
+                  <td><div class="slot-breakdown"><span><span class="slot-dot" style="background:var(--green);"></span>18 In-Person</span></div><div style="font-size:10px;color:var(--text3);margin-top:2px;">18 total · 17 booked</div></td>
+                  <td><div class="util-cell"><div class="util-bar-wrap"><div class="util-bar" style="width:94%;background:var(--green);"></div></div><span style="font-size:12px;font-weight:600;color:var(--green);">94%</span></div></td>
+                  <td><span class="badge bg-amber">Off</span></td>
+                  <td><button class="toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off');"></button></td>
+                </tr>
+                <tr>
+                  <td><div class="pnc"><div class="av" style="background:var(--al);color:var(--amber);">DP</div><div><div class="pn">Dr. Patel</div><div class="psp">General Practice</div></div></div></td>
+                  <td><span class="badge bg-blue">Standard Video</span></td>
+                  <td><div class="slot-breakdown"><span><span class="slot-dot" style="background:#378ADD;"></span>10 Video</span> · <span><span class="slot-dot" style="background:var(--amber);"></span>2 Walk-in</span></div><div style="font-size:10px;color:var(--text3);margin-top:2px;">12 total · 8 booked</div></td>
+                  <td><div class="util-cell"><div class="util-bar-wrap"><div class="util-bar" style="width:67%;background:var(--amber);"></div></div><span style="font-size:12px;font-weight:600;color:var(--amber);">67%</span></div></td>
+                  <td><span class="badge bg-green">On</span></td>
+                  <td><button class="toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off');"></button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== RULES ===== -->
+    <div class="tab-content" id="tab-rules">
+      <div class="content">
+        <div class="two-col">
+          <div class="panel">
+            <div class="ph"><div><div class="pt">Scheduling rules</div><div class="ps">Org-level policies applied to all providers</div></div></div>
+            <div class="pb">
+              <div class="rule-row"><div><div class="rl">Min booking lead time</div><div class="rh">How far ahead a patient must book</div></div><select style="width:auto;"><option>2 hours</option><option>4 hours</option><option>24 hours</option></select></div>
+              <div class="rule-row"><div><div class="rl">Max booking window</div><div class="rh">How far in advance patients can book</div></div><select style="width:auto;"><option>30 days</option><option>60 days</option><option>90 days</option></select></div>
+              <div class="rule-row"><div><div class="rl">Slot duration</div><div class="rh">Default if not set in template</div></div><select style="width:auto;"><option>20 min</option><option>30 min</option><option>45 min</option></select></div>
+              <div class="rule-row"><div><div class="rl">Buffer between slots</div><div class="rh">Gap added after each appointment</div></div><select style="width:auto;"><option>None</option><option>5 min</option><option>10 min</option></select></div>
+              <div class="rule-row"><div><div class="rl">Overbooking limit</div><div class="rh">Max extra bookings beyond capacity</div></div><select style="width:auto;"><option>Not allowed</option><option>1 per day</option><option>2 per day</option></select></div>
+              <div class="rule-row"><div><div class="rl">Cancellation window</div><div class="rh">How late a patient can cancel</div></div><select style="width:auto;"><option>2 hours</option><option>24 hours</option><option>48 hours</option></select></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="ph"><div><div class="pt">Walk-in / On-call rules</div><div class="ps">Applied to all walk-in windows</div></div></div>
+            <div class="pb">
+              <div class="rule-row"><div><div class="rl">Max queue size</div><div class="rh">Max patients in virtual waiting room</div></div><select style="width:auto;"><option>5 patients</option><option>10 patients</option><option>Unlimited</option></select></div>
+              <div class="rule-row"><div><div class="rl">Alert provider when</div><div class="rh">When provider gets notified</div></div><select style="width:auto;"><option>Patient joins queue</option><option>Queue ≥ 3</option><option>Manually only</option></select></div>
+              <div class="rule-row"><div><div class="rl">Auto-close window</div><div class="rh">When the walk-in window closes</div></div><select style="width:auto;"><option>At end time</option><option>When queue full</option><option>Manually only</option></select></div>
+              <div class="rule-row"><div><div class="rl">Visit modes allowed</div><div class="rh">Which modes walk-in supports</div></div><select style="width:auto;"><option>Video &amp; Phone</option><option>Video only</option><option>Phone only</option></select></div>
+              <div class="rule-row"><div><div class="rl">Avg handle time</div><div class="rh">Expected time per walk-in patient</div></div><select style="width:auto;"><option>15 min</option><option>20 min</option><option>30 min</option></select></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== WAITLIST ===== -->
+    <div class="tab-content" id="tab-waitlist">
+      <div class="content">
+        <div class="panel" style="margin-bottom:10px;">
+          <div style="background:var(--bl);padding:10px 16px;">
+            <div style="font-size:12px;color:var(--blue);font-weight:500;">How the waitlist works</div>
+            <div style="font-size:11px;color:#185FA5;margin-top:2px;line-height:1.6;">Patients join when no slots are available or are added manually by staff. When a slot opens (cancellation or new template slot), admin can offer it. Patient accepts or declines — if declined, it moves to the next person.</div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="ph">
+            <div><div class="pt">Waitlist — 23 patients</div><div class="ps">Sorted by wait time · longest first</div></div>
+            <div style="display:flex;gap:6px;"><select style="width:auto;"><option>All types</option><option>Video</option><option>In-Person</option></select><button class="btn btn-ghost" style="font-size:11px;padding:5px 10px;">Auto-offer all</button></div>
+          </div>
+          <div class="pb">
+            <div class="wl-row">
+              <div class="wl-left"><div class="av" style="background:var(--bl);color:var(--blue);font-size:9px;">RP</div><div><div class="wl-name">Raj Patel</div><div class="wl-meta">Video · Any provider · Waiting 5 days</div><span class="wl-reason">No slots available when booked</span></div></div>
+              <div class="wl-right"><span class="badge bg-green">Slot available</span><button class="btn-xs bxg">Offer slot →</button><button class="btn-xs bxr">Remove</button></div>
+            </div>
+            <div class="wl-row">
+              <div class="wl-left"><div class="av" style="background:var(--gl);color:#0F6E56;font-size:9px;">JM</div><div><div class="wl-name">James Miller</div><div class="wl-meta">Video · Dr. Lee · Waiting 3 days</div><span class="wl-reason">Preferred provider fully booked</span></div></div>
+              <div class="wl-right"><span class="badge bg-green">Slot available</span><button class="btn-xs bxg">Offer slot →</button><button class="btn-xs bxr">Remove</button></div>
+            </div>
+            <div class="wl-row">
+              <div class="wl-left"><div class="av" style="background:var(--pl);color:var(--purple);font-size:9px;">AL</div><div><div class="wl-name">Amy Liu</div><div class="wl-meta">Group Video · Gennie Provider · Waiting 2 days</div><span class="wl-reason">Group session full</span></div></div>
+              <div class="wl-right"><span class="badge bg-green">Slot available</span><button class="btn-xs bxg">Offer slot →</button><button class="btn-xs bxr">Remove</button></div>
+            </div>
+            <div class="wl-row">
+              <div class="wl-left"><div class="av" style="background:var(--al);color:var(--amber);font-size:9px;">SC</div><div><div class="wl-name">Sarah Chen</div><div class="wl-meta">In-Person · Dr. Smith · Waiting 1 day</div><span class="wl-reason">No slots available when booked</span></div></div>
+              <div class="wl-right"><span class="badge bg-amber">No slots yet</span><button class="btn-xs bxg" style="opacity:.4;cursor:not-allowed;" disabled>Offer slot →</button><button class="btn-xs bxr">Remove</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- New Template Wizard Modal -->
+<div class="modal-overlay" id="new-tmpl-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Create new template</div>
+      <div class="modal-sub">Define a reusable availability pattern and assign it to providers</div>
+      <div class="stepper" id="stepper">
+        <div class="step active" id="step-ind-0"><div class="step-num">1</div><div class="step-label">Visit type</div></div>
+        <div class="step-line" id="line-0"></div>
+        <div class="step" id="step-ind-1"><div class="step-num">2</div><div class="step-label">Schedule</div></div>
+        <div class="step-line" id="line-1"></div>
+        <div class="step" id="step-ind-2"><div class="step-num">3</div><div class="step-label">Rules</div></div>
+        <div class="step-line" id="line-2"></div>
+        <div class="step" id="step-ind-3"><div class="step-num">4</div><div class="step-label">Providers</div></div>
+        <div class="step-line" id="line-3"></div>
+        <div class="step" id="step-ind-4"><div class="step-num">5</div><div class="step-label">Review</div></div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <!-- Step 1: Visit type -->
+      <div class="step-pane active" id="pane-0">
+        <div class="field-row">
+          <div class="field-label">Template name</div>
+          <input type="text" id="tmpl-name-input" placeholder="e.g. Standard Video (1:1)">
+        </div>
+        <div class="field-row">
+          <div class="field-label">Visit type</div>
+          <div class="type-selector" id="type-selector">
+            <button class="type-btn selected" data-type="Video" onclick="selectType(this)">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"><rect x="1" y="3.5" width="9" height="7" rx="1.5" stroke-width="1.2"/><path d="M10 6.5l4-2v7l-4-2V6.5z" stroke-width="1.2" stroke-linejoin="round"/></svg>Video
+            </button>
+            <button class="type-btn" data-type="In-Person" onclick="selectType(this)">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"><circle cx="8" cy="5" r="2.5" stroke-width="1.2"/><path d="M2 13c0-2.21 2.686-4 6-4s6 1.79 6 4" stroke-width="1.2" stroke-linecap="round"/></svg>In-Person
+            </button>
+            <button class="type-btn" data-type="Phone" onclick="selectType(this)">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M3 3.5C3 2.67 3.67 2 4.5 2h1.17c.35 0 .66.22.78.55l.9 2.5a.83.83 0 01-.19.88L6.08 7c.7 1.35 1.83 2.47 3.2 3.2l1.07-1.08a.83.83 0 01.88-.19l2.5.9c.33.12.55.43.55.78V11.5c0 .83-.67 1.5-1.5 1.5C5.82 13 3 10.18 3 6.83V3.5z" stroke-width="1.2" stroke-linejoin="round"/></svg>Phone
+            </button>
+            <button class="type-btn" data-type="Walk-in" onclick="selectType(this)">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M8 2a4 4 0 00-4 4c0 2.5-1.5 3-1.5 3h11S12 8.5 12 6a4 4 0 00-4-4zM6.5 9.5s0 2 1.5 2 1.5-2 1.5-2" stroke-width="1.2" stroke-linecap="round"/></svg>Walk-in
+            </button>
+          </div>
+        </div>
+        <div class="field-row" id="video-subtype-row">
+          <div class="field-label">Session type</div>
+          <select><option>1:1 (individual)</option><option>Group (up to 8)</option></select>
+        </div>
+        <div class="field-row">
+          <div class="field-label">Patient self-booking</div>
+          <select><option>Enabled — patients can book directly</option><option>Disabled — staff books on behalf of patient</option></select>
+        </div>
+      </div>
+
+      <!-- Step 2: Schedule -->
+      <div class="step-pane" id="pane-1">
+        <div class="field-row">
+          <div class="field-label">Active days</div>
+          <div class="field-hint">Click to toggle days on/off</div>
+          <div class="day-selector" id="day-selector">
+            <button class="day-sel-btn selected" data-day="M" onclick="toggleDay(this)">M</button>
+            <button class="day-sel-btn selected" data-day="T" onclick="toggleDay(this)">T</button>
+            <button class="day-sel-btn selected" data-day="W" onclick="toggleDay(this)">W</button>
+            <button class="day-sel-btn selected" data-day="T" onclick="toggleDay(this)">T</button>
+            <button class="day-sel-btn selected" data-day="F" onclick="toggleDay(this)">F</button>
+            <button class="day-sel-btn" data-day="S" onclick="toggleDay(this)">S</button>
+            <button class="day-sel-btn" data-day="S" onclick="toggleDay(this)">S</button>
+          </div>
+        </div>
+        <div class="half">
+          <div class="field-row"><div class="field-label">Start time</div><select><option>8:00 AM</option><option>9:00 AM</option><option>10:00 AM</option><option>12:00 PM</option><option>1:00 PM</option></select></div>
+          <div class="field-row"><div class="field-label">End time</div><select><option>3:00 PM</option><option>4:00 PM</option><option>5:00 PM</option><option>6:00 PM</option><option>7:00 PM</option></select></div>
+        </div>
+        <div class="field-row">
+          <div class="field-label">Effective from</div>
+          <input type="text" value="Apr 28, 2026" placeholder="Start date">
+        </div>
+        <div class="field-row">
+          <div class="field-label">Recurrence</div>
+          <select><option>Repeats weekly (ongoing)</option><option>Repeats for 4 weeks</option><option>Repeats for 8 weeks</option><option>One-time only</option></select>
+        </div>
+      </div>
+
+      <!-- Step 3: Rules -->
+      <div class="step-pane" id="pane-2">
+        <div class="half">
+          <div class="field-row"><div class="field-label">Slot duration</div><select><option>20 min</option><option>30 min</option><option>45 min</option><option>60 min</option></select></div>
+          <div class="field-row"><div class="field-label">Buffer between slots</div><select><option>None</option><option>5 min</option><option>10 min</option><option>15 min</option></select></div>
+        </div>
+        <div class="half">
+          <div class="field-row"><div class="field-label">Min lead time</div><select><option>Use org default (2 hrs)</option><option>1 hour</option><option>4 hours</option><option>24 hours</option></select></div>
+          <div class="field-row"><div class="field-label">Max booking window</div><select><option>Use org default (30 days)</option><option>7 days</option><option>14 days</option><option>60 days</option></select></div>
+        </div>
+        <div class="field-row"><div class="field-label">Overbooking</div><select><option>Not allowed</option><option>1 per session</option><option>2 per session</option></select></div>
+        <div class="field-row"><div class="field-label">Referral required</div><select><option>No</option><option>Yes — referral code needed to book</option></select></div>
+        <div class="field-row"><div class="field-label">Location / room</div><select><option>Not applicable (virtual)</option><option>North Clinic — Room 1</option><option>North Clinic — Room 2</option><option>South Clinic — Room A</option></select></div>
+      </div>
+
+      <!-- Step 4: Providers -->
+      <div class="step-pane" id="pane-3">
+        <div style="font-size:12px;color:var(--text2);margin-bottom:12px;">Select which providers this template applies to. Slots will auto-generate on their calendars from the effective date.</div>
+        <div style="margin-bottom:10px;"><input type="text" placeholder="Search providers..." style="font-size:12px;"></div>
+        <div class="provider-picker" id="provider-picker">
+          <div class="pp-row selected" onclick="toggleProvider(this)">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="av" style="background:#E6F1FB;color:var(--blue);">DL</div>
+              <div><div style="font-size:12px;font-weight:500;">Dr. Lee</div><div style="font-size:10px;color:var(--text3);">General Practice · Currently: Standard Video</div></div>
+            </div>
+            <div class="pp-check"></div>
+          </div>
+          <div class="pp-row" onclick="toggleProvider(this)">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="av" style="background:var(--pl);color:var(--purple);">GP</div>
+              <div><div style="font-size:12px;font-weight:500;">Gennie Provider</div><div style="font-size:10px;color:var(--text3);">Mental Health · Currently: Group Video</div></div>
+            </div>
+            <div class="pp-check"></div>
+          </div>
+          <div class="pp-row selected" onclick="toggleProvider(this)">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="av" style="background:var(--gl);color:#0F6E56;">DS</div>
+              <div><div style="font-size:12px;font-weight:500;">Dr. Smith</div><div style="font-size:10px;color:var(--text3);">Cardiology · Currently: In-Person Clinic</div></div>
+            </div>
+            <div class="pp-check"></div>
+          </div>
+          <div class="pp-row" onclick="toggleProvider(this)">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="av" style="background:var(--al);color:var(--amber);">DP</div>
+              <div><div style="font-size:12px;font-weight:500;">Dr. Patel</div><div style="font-size:10px;color:var(--text3);">General Practice · Currently: Standard Video</div></div>
+            </div>
+            <div class="pp-check"></div>
+          </div>
+          <div class="pp-row" onclick="toggleProvider(this)">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="av" style="background:#FCE8E8;color:var(--red);">MK</div>
+              <div><div style="font-size:12px;font-weight:500;">Dr. Kim</div><div style="font-size:10px;color:var(--text3);">General Practice · No template assigned</div></div>
+            </div>
+            <div class="pp-check"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 5: Review -->
+      <div class="step-pane" id="pane-4">
+        <div style="font-size:12px;color:var(--text2);margin-bottom:12px;">Review your template before creating. Once published, slots will auto-generate from the effective date.</div>
+        <div class="summary-grid" id="summary-grid">
+          <div class="sum-row"><div class="sum-label">Template name</div><div class="sum-val" id="sum-name">Standard Video (1:1)</div></div>
+          <div class="sum-row"><div class="sum-label">Visit type</div><div class="sum-val" id="sum-type">Video</div></div>
+          <div class="sum-row"><div class="sum-label">Active days</div><div class="sum-val">Mon – Fri</div></div>
+          <div class="sum-row"><div class="sum-label">Hours</div><div class="sum-val">9:00 AM – 5:00 PM</div></div>
+          <div class="sum-row"><div class="sum-label">Slot duration</div><div class="sum-val">30 min · 5 min buffer</div></div>
+          <div class="sum-row"><div class="sum-label">Effective from</div><div class="sum-val">Apr 28, 2026</div></div>
+          <div class="sum-row sum-full"><div class="sum-label">Providers assigned</div><div class="sum-val" id="sum-providers">Dr. Lee, Dr. Smith</div></div>
+          <div class="sum-row sum-full"><div class="sum-label">Estimated slots generated</div><div class="sum-val" style="color:var(--green);">~16 slots/day · 80 slots/week across 2 providers</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn-back" id="btn-back" onclick="wizardBack()" style="display:none;">← Back</button>
+        <button class="btn-cancel" onclick="closeNewTemplateModal()">Cancel</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="step-indicator" id="step-indicator">Step 1 of 5</span>
+        <button class="btn-next" id="btn-next" onclick="wizardNext()">Next →</button>
+        <button class="btn-finish" id="btn-finish" onclick="finishTemplate()" style="display:none;">Create template</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Assign Providers Modal (from template detail) -->
+<div class="modal-overlay" id="assign-modal">
+  <div class="modal assign-modal">
+    <div class="modal-header">
+      <div class="modal-title" id="assign-modal-title">Assign providers</div>
+      <div class="modal-sub" id="assign-modal-sub">Select which providers this template applies to</div>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom:10px;"><input type="text" placeholder="Search providers..." style="font-size:12px;"></div>
+      <div class="provider-picker" id="assign-provider-picker">
+        <div class="pp-row selected" onclick="toggleProvider(this)">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="av" style="background:#E6F1FB;color:var(--blue);">DL</div>
+            <div><div style="font-size:12px;font-weight:500;">Dr. Lee</div><div style="font-size:10px;color:var(--text3);">General Practice · 87% utilization this week</div></div>
+          </div>
+          <div class="pp-check"></div>
+        </div>
+        <div class="pp-row" onclick="toggleProvider(this)">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="av" style="background:var(--pl);color:var(--purple);">GP</div>
+            <div><div style="font-size:12px;font-weight:500;">Gennie Provider</div><div style="font-size:10px;color:var(--text3);">Mental Health · 63% utilization this week</div></div>
+          </div>
+          <div class="pp-check"></div>
+        </div>
+        <div class="pp-row selected" onclick="toggleProvider(this)">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="av" style="background:var(--gl);color:#0F6E56;">DS</div>
+            <div><div style="font-size:12px;font-weight:500;">Dr. Smith</div><div style="font-size:10px;color:var(--text3);">Cardiology · 94% utilization this week</div></div>
+          </div>
+          <div class="pp-check"></div>
+        </div>
+        <div class="pp-row" onclick="toggleProvider(this)">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="av" style="background:var(--al);color:var(--amber);">DP</div>
+            <div><div style="font-size:12px;font-weight:500;">Dr. Patel</div><div style="font-size:10px;color:var(--text3);">General Practice · 67% utilization this week</div></div>
+          </div>
+          <div class="pp-check"></div>
+        </div>
+        <div class="pp-row" onclick="toggleProvider(this)">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="av" style="background:#FCE8E8;color:var(--red);">MK</div>
+            <div><div style="font-size:12px;font-weight:500;">Dr. Kim</div><div style="font-size:10px;color:var(--text3);">General Practice · No template assigned</div></div>
+          </div>
+          <div class="pp-check"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeAssignModal()">Cancel</button>
+      <button class="btn-finish" onclick="saveAssignment()">Save assignment</button>
+    </div>
+  </div>
+</div>
+
+<!-- Action modal (overview) -->
+<div class="modal-overlay" id="action-modal">
+  <div class="modal" style="width:440px;">
+    <div class="modal-header">
+      <div class="modal-title" id="action-modal-title"></div>
+      <div class="modal-sub" id="action-modal-sub"></div>
+    </div>
+    <div class="modal-body"><div id="action-modal-fields"></div></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeActionModal()">Cancel</button>
+      <button class="btn-finish" id="action-confirm-btn" onclick="confirmAction()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div class="success-toast" id="toast">
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6" stroke="#9FE1CB" stroke-width="1.2"/><path d="M4.5 7l2 2 3-3" stroke="#9FE1CB" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <span id="toast-msg">Changes saved</span>
+</div>
+
+<script>
+// ==============================
+// TEMPLATES DATA
+// ==============================
+const templates = [
+  {id:0,name:'Standard Video (1:1)',type:'Video',badge:'bg-blue',badgeColor:'#185FA5',days:'Mon–Fri',hours:'9am–5pm',duration:'30 min',buffer:'5 min',recurrence:'Weekly ongoing',selfBook:true,providers:['Dr. Lee','Dr. Patel'],slotsPerDay:16,totalPerWeek:128,leadTime:'2 hrs',maxWindow:'30 days',overbook:'Not allowed',referral:'No',location:'Virtual'},
+  {id:1,name:'In-Person Clinic',type:'In-Person',badge:'bg-green',badgeColor:'#0F6E56',days:'Tue & Thu',hours:'8am–12pm',duration:'20 min',buffer:'5 min',recurrence:'Weekly ongoing',selfBook:false,providers:['Dr. Smith'],slotsPerDay:12,totalPerWeek:48,leadTime:'24 hrs',maxWindow:'30 days',overbook:'Not allowed',referral:'Yes',location:'North Clinic — Rm 1'},
+  {id:2,name:'Walk-in / On-call Window',type:'Walk-in',badge:'bg-amber',badgeColor:'#BA7517',days:'Daily',hours:'6pm–9pm',duration:'Open window',buffer:'—',recurrence:'Weekly ongoing',selfBook:false,providers:['Dr. Lee','Dr. Patel','Dr. Kim'],slotsPerDay:'N/A',totalPerWeek:'6 windows',leadTime:'None',maxWindow:'Same day',overbook:'Queue-based',referral:'No',location:'Virtual'},
+  {id:3,name:'Video Group (up to 8)',type:'Video Group',badge:'bg-purple',badgeColor:'#534AB7',days:'Wed',hours:'3pm–5pm',duration:'60 min',buffer:'10 min',recurrence:'Weekly ongoing',selfBook:true,providers:['Gennie Provider'],slotsPerDay:2,totalPerWeek:4,leadTime:'4 hrs',maxWindow:'14 days',overbook:'1 per session',referral:'No',location:'Virtual'},
+];
+
+let activeTemplate = 0;
+
+function renderTemplateList() {
+  const list = document.getElementById('tmpl-list');
+  list.innerHTML = templates.map((t,i) => `
+    <div class="tmpl-item ${i===activeTemplate?'active':''}" onclick="selectTemplate(${i})">
+      <div class="tmpl-item-header">
+        <span class="badge ${t.badge}" style="font-size:9px;">${t.type}</span>
+      </div>
+      <div class="tmpl-item-name">${t.name}</div>
+      <div class="tmpl-item-desc">${t.days} · ${t.hours} · ${t.duration}</div>
+      <div class="tmpl-item-meta">
+        <span class="tmpl-tag">${t.duration}</span>
+        <span class="tmpl-tag">${t.recurrence}</span>
+        ${t.selfBook?'<span class="tmpl-tag">Self-book</span>':''}
+      </div>
+      <div class="tmpl-providers-count">Assigned to <span>${t.providers.length} provider${t.providers.length>1?'s':''}</span> · <span>${typeof t.totalPerWeek==='number'?t.totalPerWeek+' slots/week':t.totalPerWeek}</span></div>
+    </div>
+  `).join('');
+}
+
+function renderTemplateDetail(idx) {
+  const t = templates[idx];
+  const dayLetters = ['M','T','W','T','F','S','S'];
+  const activeDays = t.days==='Mon–Fri'?[0,1,2,3,4]:t.days==='Tue & Thu'?[1,3]:t.days==='Wed'?[2]:[0,1,2,3,4,5,6];
+  const dayPills = dayLetters.map((d,i)=>`<div class="day-pill ${activeDays.includes(i)?'on':''}">${d}</div>`).join('');
+
+  document.getElementById('tmpl-detail').innerHTML = `
+    <div class="tmpl-detail-header">
+      <div class="tdh-left">
+        <div class="tdh-name">${t.name}</div>
+        <div class="tdh-meta">
+          <span class="badge ${t.badge}">${t.type}</span>
+          <span class="badge" style="background:var(--bg);color:var(--text2);border:1px solid var(--border);">${t.days}</span>
+          <span class="badge" style="background:var(--bg);color:var(--text2);border:1px solid var(--border);">${t.hours}</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-ghost" onclick="openAssignModal(${idx})">Assign providers</button>
+        <button class="btn btn-primary" style="font-size:11px;">Edit template</button>
+      </div>
+    </div>
+    <div class="tmpl-detail-body">
+      <div class="tdb-left">
+        <div class="tdb-section">
+          <div class="tdb-title">Schedule</div>
+          <div class="config-row"><span class="config-label">Active days</span><div class="day-pills">${dayPills}</div></div>
+          <div class="config-row"><span class="config-label">Hours</span><span class="config-val">${t.hours}</span></div>
+          <div class="config-row"><span class="config-label">Slot duration</span><span class="config-val">${t.duration}</span></div>
+          <div class="config-row"><span class="config-label">Buffer</span><span class="config-val">${t.buffer}</span></div>
+          <div class="config-row"><span class="config-label">Recurrence</span><span class="config-val">${t.recurrence}</span></div>
+          <div class="config-row"><span class="config-label">Self-booking</span><span class="config-val">${t.selfBook?'Enabled':'Disabled'}</span></div>
+        </div>
+        <div class="tdb-section">
+          <div class="tdb-title">Rules</div>
+          <div class="config-row"><span class="config-label">Min lead time</span><span class="config-val">${t.leadTime}</span></div>
+          <div class="config-row"><span class="config-label">Max window</span><span class="config-val">${t.maxWindow}</span></div>
+          <div class="config-row"><span class="config-label">Overbooking</span><span class="config-val">${t.overbook}</span></div>
+          <div class="config-row"><span class="config-label">Referral req.</span><span class="config-val">${t.referral}</span></div>
+          <div class="config-row"><span class="config-label">Location</span><span class="config-val">${t.location}</span></div>
+        </div>
+      </div>
+      <div class="tdb-right">
+        <div class="tdb-section">
+          <div class="tdb-title" style="display:flex;align-items:center;justify-content:space-between;">
+            Assigned providers
+            <button class="btn-xs bxg" onclick="openAssignModal(${idx})">+ Assign</button>
+          </div>
+          <div class="provider-assign-list">
+            ${t.providers.map(p => {
+              const provData = {
+                'Dr. Lee':{i:'DL',bg:'#E6F1FB',c:'#185FA5',spec:'General Practice',util:'87%'},
+                'Dr. Patel':{i:'DP',bg:'#FAEEDA',c:'#BA7517',spec:'General Practice',util:'67%'},
+                'Dr. Smith':{i:'DS',bg:'#E1F5EE',c:'#0F6E56',spec:'Cardiology',util:'94%'},
+                'Gennie Provider':{i:'GP',bg:'#EEEDFE',c:'#534AB7',spec:'Mental Health',util:'63%'},
+                'Dr. Kim':{i:'MK',bg:'#FCE8E8',c:'#A32D2D',spec:'General Practice',util:'—'},
+              }[p]||{i:p[0],bg:'#eee',c:'#666',spec:'—',util:'—'};
+              return `<div class="pa-row assigned">
+                <div class="pa-left">
+                  <div class="av" style="background:${provData.bg};color:${provData.c};">${provData.i}</div>
+                  <div><div style="font-size:12px;font-weight:500;">${p}</div><div style="font-size:10px;color:var(--text3);">${provData.spec} · ${provData.util} util</div></div>
+                </div>
+                <div class="pa-right">
+                  <span class="badge bg-green" style="font-size:9px;">Active</span>
+                  <button class="toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off');event.stopPropagation();"></button>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+        <div class="tdb-section" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+          <div class="tdb-title">Output</div>
+          <div class="config-row"><span class="config-label">Slots per day</span><span class="config-val" style="color:var(--green);font-weight:600;">${t.slotsPerDay}</span></div>
+          <div class="config-row"><span class="config-label">Total per week</span><span class="config-val" style="color:var(--green);font-weight:600;">${t.totalPerWeek}</span></div>
+          <div class="config-row"><span class="config-label">Across providers</span><span class="config-val">${t.providers.length} provider${t.providers.length>1?'s':''}</span></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function selectTemplate(idx) {
+  activeTemplate = idx;
+  renderTemplateList();
+  renderTemplateDetail(idx);
+}
+
+// Assign modal
+function openAssignModal(idx) {
+  const t = templates[idx];
+  document.getElementById('assign-modal-title').textContent = `Assign providers — ${t.name}`;
+  document.getElementById('assign-modal-sub').textContent = `Currently assigned to ${t.providers.length} provider${t.providers.length>1?'s':''}`;
+  document.getElementById('assign-modal').classList.add('visible');
+}
+function closeAssignModal() { document.getElementById('assign-modal').classList.remove('visible'); }
+function saveAssignment() {
+  closeAssignModal();
+  showToast('Provider assignments saved');
+}
+
+// ==============================
+// WIZARD
+// ==============================
+let wizardStep = 0;
+const totalSteps = 5;
+
+function openNewTemplateModal() {
+  wizardStep = 0;
+  updateWizard();
+  document.getElementById('new-tmpl-modal').classList.add('visible');
+}
+function closeNewTemplateModal() {
+  document.getElementById('new-tmpl-modal').classList.remove('visible');
+}
+function wizardNext() {
+  if (wizardStep < totalSteps-1) { wizardStep++; updateWizard(); }
+}
+function wizardBack() {
+  if (wizardStep > 0) { wizardStep--; updateWizard(); }
+}
+function updateWizard() {
+  for(let i=0;i<totalSteps;i++){
+    document.getElementById('pane-'+i).classList.toggle('active',i===wizardStep);
+    const ind = document.getElementById('step-ind-'+i);
+    ind.classList.toggle('active',i===wizardStep);
+    ind.classList.toggle('done',i<wizardStep);
+    if(i<totalSteps-1){
+      const line = document.getElementById('line-'+i);
+      line.classList.toggle('done',i<wizardStep);
+    }
+  }
+  document.getElementById('step-indicator').textContent = `Step ${wizardStep+1} of ${totalSteps}`;
+  document.getElementById('btn-back').style.display = wizardStep>0?'inline-flex':'none';
+  document.getElementById('btn-next').style.display = wizardStep<totalSteps-1?'inline-flex':'none';
+  document.getElementById('btn-finish').style.display = wizardStep===totalSteps-1?'inline-flex':'none';
+
+  // Update summary
+  if(wizardStep===4){
+    const nameEl = document.getElementById('tmpl-name-input');
+    const typeEl = document.querySelector('.type-btn.selected');
+    const selectedProviders = document.querySelectorAll('#provider-picker .pp-row.selected');
+    document.getElementById('sum-name').textContent = nameEl&&nameEl.value?nameEl.value:'(untitled)';
+    document.getElementById('sum-type').textContent = typeEl?typeEl.dataset.type:'Video';
+    document.getElementById('sum-providers').textContent = selectedProviders.length>0?[...selectedProviders].map(r=>r.querySelector('div div:first-child').textContent).join(', '):'None selected';
+  }
+}
+function selectType(btn) {
+  document.querySelectorAll('.type-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById('video-subtype-row').style.display = btn.dataset.type==='Video'?'block':'none';
+}
+function toggleDay(btn) { btn.classList.toggle('selected'); }
+function toggleProvider(row) { row.classList.toggle('selected'); row.querySelector('.pp-check').classList.toggle('done',row.classList.contains('selected')); }
+function finishTemplate() {
+  closeNewTemplateModal();
+  showToast('Template created and scheduled for publish');
+}
+
+// ==============================
+// OVERVIEW (cap vs demand)
+// ==============================
+const BASE_DATE = new Date(2026,3,20);
+let weekOffset = 0;
+let selectedDay = null;
+
+const weekData = {
+  '0':{stats:{demand:312,supply:278,util:78,waitlist:23},days:[
+    {label:'Mon',date:21,severity:'good',demand:52,supply:61,types:[{t:'Video',c:'#378ADD',d:30,s:36},{t:'In-Person',c:'#1D9E75',d:14,s:16},{t:'Walk-in',c:'#BA7517',d:8,s:9}],providers:[{i:'DL',bg:'#E6F1FB',c:'#185FA5',n:'Dr. Lee',meta:'Available · 8 free hrs · Video',impact:'+16 slots',actions:['Extend template','View schedule']}]},
+    {label:'Tue',date:22,severity:'warn',demand:48,supply:35,types:[{t:'Video',c:'#378ADD',d:28,s:20},{t:'In-Person',c:'#1D9E75',d:12,s:10},{t:'Phone',c:'#534AB7',d:8,s:5}],providers:[{i:'DL',bg:'#E6F1FB',c:'#185FA5',n:'Dr. Lee',meta:'Available Tue · Video · 8 free hrs',impact:'+12 slots',actions:['Extend template','View schedule']},{i:'DP',bg:'#FAEEDA',c:'#BA7517',n:'Dr. Patel',meta:'Available Tue · no template assigned',impact:'+10 slots',actions:['Assign template','View schedule']}]},
+    {label:'Wed',date:23,today:true,severity:'good',demand:38,supply:52,types:[{t:'Video',c:'#378ADD',d:22,s:30},{t:'In-Person',c:'#1D9E75',d:10,s:14},{t:'Walk-in',c:'#BA7517',d:6,s:8}],providers:[]},
+    {label:'Thu',date:24,severity:'crit',demand:72,supply:36,types:[{t:'Video',c:'#378ADD',d:40,s:18},{t:'In-Person',c:'#1D9E75',d:20,s:12},{t:'Phone',c:'#534AB7',d:12,s:6}],providers:[{i:'DS',bg:'#E1F5EE',c:'#0F6E56',n:'Dr. Smith',meta:'Partially available · In-Person · 4 hrs free',impact:'+8 slots',actions:['Add slots','View schedule']},{i:'DL',bg:'#E6F1FB',c:'#185FA5',n:'Dr. Lee',meta:'Available · no Thu template assigned',impact:'+12 slots',actions:['Assign template','View schedule']},{i:'GP',bg:'#EEEDFE',c:'#534AB7',n:'Gennie Provider',meta:'Low utilization · can cover Video',impact:'+6 slots',actions:['Extend to Thu','View schedule']}]},
+    {label:'Fri',date:25,severity:'good',demand:44,supply:57,types:[{t:'Video',c:'#378ADD',d:26,s:32},{t:'Walk-in',c:'#BA7517',d:10,s:14},{t:'Phone',c:'#534AB7',d:8,s:11}],providers:[]},
+    {label:'Sat',date:26,severity:'off'},
+    {label:'Sun',date:27,severity:'off'},
+  ]},
+};
+
+function getWeek(off) {
+  const k = off.toString();
+  if(weekData[k]) return weekData[k];
+  const days=[];
+  const base=new Date(BASE_DATE);
+  base.setDate(base.getDate()+off*7);
+  const names=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  for(let i=0;i<7;i++){
+    const d=new Date(base);d.setDate(base.getDate()+i);
+    if(i>=5){days.push({label:names[i],date:d.getDate(),severity:'off'});continue;}
+    const demand=30+Math.floor(Math.random()*30),supply=28+Math.floor(Math.random()*30);
+    const sev=supply<demand-10?'crit':supply<demand?'warn':'good';
+    days.push({label:names[i],date:d.getDate(),severity:sev,demand,supply,types:[{t:'Video',c:'#378ADD',d:Math.floor(demand*.55),s:Math.floor(supply*.55)},{t:'In-Person',c:'#1D9E75',d:Math.floor(demand*.28),s:Math.floor(supply*.28)},{t:'Walk-in',c:'#BA7517',d:Math.floor(demand*.17),s:Math.floor(supply*.17)}],providers:[]});
+  }
+  const totalD=days.filter(d=>d.severity!='off').reduce((a,d)=>a+(d.demand||0),0);
+  const totalS=days.filter(d=>d.severity!='off').reduce((a,d)=>a+(d.supply||0),0);
+  return{stats:{demand:totalD,supply:totalS,util:Math.round(totalS>0?(Math.min(totalD,totalS)/totalS)*100:0),waitlist:10+Math.floor(Math.random()*20)},days};
+}
+
+function getWeekLabel(off) {
+  const start=new Date(BASE_DATE);start.setDate(start.getDate()+off*7);
+  const end=new Date(start);end.setDate(start.getDate()+6);
+  const m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  if(start.getMonth()===end.getMonth()) return `${m[start.getMonth()]} ${start.getDate()}–${end.getDate()}, ${start.getFullYear()}`;
+  return `${m[start.getMonth()]} ${start.getDate()} – ${m[end.getMonth()]} ${end.getDate()}, ${end.getFullYear()}`;
+}
+
+function renderStats(w) {
+  const gap=w.stats.supply-w.stats.demand;
+  document.getElementById('stats-row').innerHTML=`
+    <div class="stat-card"><div class="sl">Predicted demand</div><div class="sv">${w.stats.demand}</div><div class="ss">appointments needed</div><div class="sd du">Based on 8-wk avg</div></div>
+    <div class="stat-card"><div class="sl">Available capacity</div><div class="sv">${w.stats.supply}</div><div class="ss">slots across 18 providers</div><div class="sd ${gap>=0?'du':'dd'}">${gap>=0?'+'+gap+' surplus':gap+' gap'}</div></div>
+    <div class="stat-card"><div class="sl">Utilization rate</div><div class="sv">${w.stats.util}%</div><div class="ss">${Math.round(w.stats.supply*w.stats.util/100)} of ${w.stats.supply} booked</div><div class="sd du">+4% vs prev week</div></div>
+    <div class="stat-card"><div class="sl">Waitlist</div><div class="sv">${w.stats.waitlist}</div><div class="ss">Avg wait 2.4 days</div><div class="sd dd">+3 new today</div></div>
+  `;
+}
+
+function renderChart(w,off) {
+  const grid=document.getElementById('cvd-grid');
+  grid.innerHTML='';
+  w.days.forEach((d,i)=>{
+    const div=document.createElement('div');
+    div.className='cvd-day'+(d.severity==='off'?' off':' '+d.severity)+(off===0&&i===2?' today':'');
+    if(d.severity!=='off'){
+      const maxH=Math.max(d.demand,d.supply);
+      const dH=Math.round((d.demand/maxH)*100),sH=Math.round((d.supply/maxH)*100);
+      const isGap=d.supply<d.demand;
+      const alertStyle=d.severity==='crit'?'background:var(--rl);color:var(--red)':d.severity==='warn'?'background:var(--al);color:var(--amber)':'background:var(--gl);color:#0F6E56';
+      const alertText=d.severity==='crit'?'−'+(d.demand-d.supply)+' critical':d.severity==='warn'?'−'+(d.demand-d.supply)+' gap':'+'+(d.supply-d.demand)+' surplus';
+      div.innerHTML=`<div class="cvd-dname">${d.label}</div><div class="cvd-date">${d.date}</div><div class="cvd-bar-wrap"><div style="width:47%;display:flex;flex-direction:column;justify-content:flex-end;height:100%;"><div class="cvd-bar ${isGap?'bar-over':'bar-demand'}" style="height:${dH}%;"></div></div><div style="width:47%;display:flex;flex-direction:column;justify-content:flex-end;height:100%;"><div class="cvd-bar bar-supply" style="height:${sH}%;"></div></div></div><div class="cvd-nums">${d.demand} needed · ${d.supply} slots</div><div class="cvd-alert" style="${alertStyle}">${alertText}</div><div class="click-hint">drill down ↗</div>`;
+      div.onclick=()=>openDrawer(d,i);
+    } else {
+      div.innerHTML=`<div class="cvd-dname">${d.label}</div><div class="cvd-date" style="color:var(--text3);">${d.date}</div><div style="font-size:10px;color:var(--text3);margin-top:8px;">No hours</div>`;
+    }
+    grid.appendChild(div);
+  });
+}
+
+function render() {
+  const w=getWeek(weekOffset);
+  document.getElementById('week-label').textContent=getWeekLabel(weekOffset);
+  renderStats(w);renderChart(w,weekOffset);closeDrawer();
+}
+function changeWeek(d){weekOffset+=d;selectedDay=null;render();}
+function goToday(){weekOffset=0;selectedDay=null;render();}
+
+function openDrawer(d,idx) {
+  selectedDay=idx;
+  document.querySelectorAll('.cvd-day').forEach(e=>e.classList.remove('selected'));
+  document.querySelectorAll('.cvd-day')[idx].classList.add('selected');
+  document.getElementById('ov-main').classList.add('drawer-open');
+  const gap=d.supply-d.demand;
+  const sev=d.severity;
+  document.getElementById('drawer-title').textContent=`${d.label} ${d.date} — ${sev==='crit'?'Critical gap':sev==='warn'?'Capacity gap':'Sufficient capacity'}`;
+  document.getElementById('drawer-title').style.color=sev==='crit'?'var(--red)':sev==='warn'?'var(--amber)':'var(--green)';
+  document.getElementById('drawer-sub').textContent=`${d.demand} needed · ${d.supply} slots · ${gap>=0?'+'+gap+' surplus':gap+' gap'}`;
+  let html='<div style="margin-bottom:16px;"><div class="ds-title">By visit type</div>';
+  d.types.forEach(t=>{
+    const g=t.s-t.d;const pct=Math.round((Math.min(t.d,t.s)/Math.max(t.d,t.s))*100);
+    html+=`<div class="breakdown-row"><div class="br-left"><div class="br-dot" style="background:${t.c};"></div>${t.t}</div><div class="br-right"><div class="br-nums">${t.d} needed · ${t.s} slots</div><div style="display:flex;align-items:center;gap:5px;margin-top:2px;"><div class="mini-bar-wrap"><div class="mini-bar" style="width:${pct}%;background:${t.c};"></div></div><div class="br-gap ${g>=0?'gap-pos':'gap-neg'}">${g>=0?'+'+g:g}</div></div></div></div>`;
+  });
+  html+='</div>';
+  if(gap<0&&d.providers&&d.providers.length>0){
+    html+=`<div><div class="ds-title">Suggested actions · ${d.providers.length} available</div>`;
+    d.providers.forEach(p=>{
+      html+=`<div class="action-card"><div class="ac-provider"><div class="av" style="background:${p.bg};color:${p.c};">${p.i}</div><div class="ac-name">${p.n}</div></div><div class="ac-meta">${p.meta}</div><div class="ac-impact">Est. impact: ${p.impact}</div><div class="ac-actions">${p.actions.map((a,ai)=>`<button class="btn-xs ${ai===0?'bxg':'bxb'}" onclick="openActionModal('${a}','${p.n}','${d.label} ${d.date}')">${a}</button>`).join('')}</div></div>`;
+    });
+    html+='</div>';
+  } else if(gap>=0){
+    html+=`<div class="ds-title">Actions</div><div style="font-size:12px;color:var(--text3);padding:8px 0;">Capacity is sufficient — no action needed.</div>`;
+  }
+  document.getElementById('drawer-body').innerHTML=html;
+}
+function closeDrawer(){document.getElementById('ov-main').classList.remove('drawer-open');document.querySelectorAll('.cvd-day').forEach(e=>e.classList.remove('selected'));selectedDay=null;}
+
+// Action modal configs
+const actionCfgs={
+  'Extend template':{title:'Extend template hours',sub:'Add more hours to this provider\'s existing template.',fields:`<div class="field-row"><div class="field-label">Provider</div><input id="af-prov" type="text" readonly></div><div class="field-row"><div class="field-label">Day</div><input id="af-day" type="text" readonly></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"><div class="field-row"><div class="field-label">Extend from</div><select><option>5:00 PM</option><option>6:00 PM</option><option>7:00 PM</option></select></div><div class="field-row"><div class="field-label">Extend to</div><select><option>7:00 PM</option><option>8:00 PM</option><option>9:00 PM</option></select></div></div><div class="field-row"><div class="field-label">Visit type</div><select><option>Same as template</option><option>Phone</option></select></div>`,confirm:'Extend hours'},
+  'Assign template':{title:'Assign template to provider',sub:'Apply a template to cover this provider on the selected day.',fields:`<div class="field-row"><div class="field-label">Provider</div><input id="af-prov" type="text" readonly></div><div class="field-row"><div class="field-label">Day</div><input id="af-day" type="text" readonly></div><div class="field-row"><div class="field-label">Template</div><select><option>Standard Video (1:1)</option><option>In-Person Clinic</option><option>Walk-in Window</option></select></div><div class="field-row"><div class="field-label">Recurrence</div><select><option>This day only</option><option>Every week</option><option>Next 4 weeks</option></select></div>`,confirm:'Assign template'},
+  'Add slots':{title:'Add one-off slots',sub:'Manually add specific slots for this provider.',fields:`<div class="field-row"><div class="field-label">Provider</div><input id="af-prov" type="text" readonly></div><div class="field-row"><div class="field-label">Day</div><input id="af-day" type="text" readonly></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"><div class="field-row"><div class="field-label">Start time</div><select><option>8:00 AM</option><option>9:00 AM</option><option>2:00 PM</option></select></div><div class="field-row"><div class="field-label">End time</div><select><option>12:00 PM</option><option>5:00 PM</option><option>6:00 PM</option></select></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"><div class="field-row"><div class="field-label">Visit type</div><select><option>Video (1:1)</option><option>In-Person</option><option>Phone</option></select></div><div class="field-row"><div class="field-label">Slot duration</div><select><option>20 min</option><option>30 min</option><option>45 min</option></select></div></div>`,confirm:'Add slots'},
+  'Extend to Thu':{title:'Extend provider to Thursday',sub:'Add Thursday coverage using an existing template.',fields:`<div class="field-row"><div class="field-label">Provider</div><input id="af-prov" type="text" readonly></div><div class="field-row"><div class="field-label">Template to apply</div><select><option>Standard Video (1:1)</option><option>Walk-in Window</option></select></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"><div class="field-row"><div class="field-label">Start</div><select><option>9:00 AM</option><option>10:00 AM</option></select></div><div class="field-row"><div class="field-label">End</div><select><option>5:00 PM</option><option>3:00 PM</option></select></div></div><div class="field-row"><div class="field-label">Recurrence</div><select><option>Every Thursday</option><option>This Thursday only</option></select></div>`,confirm:'Confirm extension'},
+  'View schedule':{title:'Provider schedule',sub:'Current week schedule overview.',fields:`<div class="field-row"><div class="field-label">Provider</div><input id="af-prov" type="text" readonly></div><div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:12px;font-size:12px;color:var(--text2);line-height:1.8;"><div><strong>Mon–Fri</strong> · Standard Video (1:1) · 9am–5pm</div><div><strong>Daily 6–9pm</strong> · Walk-in Window</div><div style="margin-top:6px;font-size:11px;color:var(--text3);">92 slots this week · 78 booked · 85% utilization</div></div>`,confirm:'Go to provider page'},
+};
+
+function openActionModal(action,provider,day){
+  const cfg=actionCfgs[action]||{title:action,sub:'',fields:'',confirm:'Confirm'};
+  document.getElementById('action-modal-title').textContent=cfg.title;
+  document.getElementById('action-modal-sub').textContent=cfg.sub+(provider?` · ${provider}`:'');
+  document.getElementById('action-modal-fields').innerHTML=cfg.fields;
+  document.getElementById('action-confirm-btn').textContent=cfg.confirm;
+  if(document.getElementById('af-prov')) document.getElementById('af-prov').value=provider||'';
+  if(document.getElementById('af-day')) document.getElementById('af-day').value=day||'';
+  document.getElementById('action-modal').classList.add('visible');
+}
+function closeActionModal(){document.getElementById('action-modal').classList.remove('visible');}
+function confirmAction(){closeActionModal();showToast('Changes saved and scheduled for publish');}
+
+// Toast
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// Nav / tabs
+function switchTab(id,el){
+  document.querySelectorAll('.tab-content').forEach(t=>{t.classList.remove('active');t.style.display='none';});
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  const tc=document.getElementById('tab-'+id);
+  if(id==='overview'){tc.style.display='flex';}else{tc.style.display='block';}
+  tc.classList.add('active');
+  el.classList.add('active');
+}
+function switchNav(el){document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));el.classList.add('active');}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',function(e){if(e.target===this)this.classList.remove('visible');}));
+
+// Init
+document.getElementById('tab-overview').style.display='flex';
+renderTemplateList();
+renderTemplateDetail(0);
+render();
+</script>
+</body>
+</html>
